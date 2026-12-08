@@ -10,16 +10,18 @@
 
 > **如果你只是来写报告，不需要看代码，请直接从这里开始：**
 
-| 入口 | 用途 |
-|---|---|
-| **[`docs/REPORT_GUIDE.md`](docs/REPORT_GUIDE.md)** | ⭐ **一站式报告资料包**。按报告章节组织，所有表格可直接粘贴，数字逐条标注出处，含 `[TODO]` 占位符 |
-| **[`docs/raw_reports/`](docs/raw_reports/)** | 权威实验报告原件（26 份，只读副本）。**所有数字以此为准** |
-| [`docs/PHASE3_CANDIDATES.md`](docs/PHASE3_CANDIDATES.md) | 早期方案选型与 16 GB 显存预算表 |
-| [`docs/ROUND2_PLAYBOOK.md`](docs/ROUND2_PLAYBOOK.md) | 第二轮实验作战手册 |
-| [`PLAN.md`](PLAN.md) | 项目总体计划与阶段划分 |
+**按顺序读这三份就够了：**
 
-报告章节速查（`REPORT_GUIDE.md` 内）：
-[一、任务定义与评估协议](docs/REPORT_GUIDE.md) · [二、双模型族方法详解](docs/REPORT_GUIDE.md) · [三、主结果与 CV-LB 演进](docs/REPORT_GUIDE.md) · [四、消融与负结果](docs/REPORT_GUIDE.md) · [五、待补填占位符](docs/REPORT_GUIDE.md)
+| 顺序 | 入口 | 用途 |
+|---|---|---|
+| **①** | **[`docs/JOURNEY.md`](docs/JOURNEY.md)** | **思路与实验演进复盘**。从任务剖析到七个关键决策，讲清每一步「为什么这么做、结果如何、踩了什么坑」，含稀释破案、隐式软门控机理、两起评估 Bug 排雷 |
+| **②** | **[`docs/REPORT_GUIDE.md`](docs/REPORT_GUIDE.md)** | **报告写作速查手册**。按 `Method / Experimental Setup / Main Results / Ablation & Negative Results / Error Analysis` 五段组织，表格可直接粘贴，数字逐条标出处 |
+| **③** | **[`docs/raw_reports/`](docs/raw_reports/)** | **权威报告原件**（27 份，只读副本）。**所有数字以此为准** |
+
+补充资料：[`docs/PHASE3_CANDIDATES.md`](docs/PHASE3_CANDIDATES.md)（早期选型与 16 GB 显存预算） · [`docs/ROUND2_PLAYBOOK.md`](docs/ROUND2_PLAYBOOK.md)（第二轮作战手册） · [`PLAN.md`](PLAN.md)（总体计划） · [`docs/raw_reports/README.md`](docs/raw_reports/README.md)（原件索引与阅读顺序）
+
+报告章节速查（对应 `REPORT_GUIDE.md`）：
+[一、Method 方法](docs/REPORT_GUIDE.md) · [二、Experimental Setup 实验设置](docs/REPORT_GUIDE.md) · [三、Main Results 主结果](docs/REPORT_GUIDE.md) · [四、Ablation & Negative Results 消融与负结果](docs/REPORT_GUIDE.md) · [五、Error Analysis 误差分析](docs/REPORT_GUIDE.md) · [六、待补填占位符](docs/REPORT_GUIDE.md)
 
 ---
 
@@ -34,7 +36,7 @@
 | 最弱面积桶 | `<1%`：0.89931（单模）→ **0.92274**（融合） | 极小目标是全场瓶颈，也是最大增益来源（+0.0234） |
 | v1 旧主干基线 | ConvNeXt-B 0.831 / SegFormer-B4 0.842 | 未做 phash 对齐切分，仅作历史对照 |
 
-> 完整演进链路、分桶表与负结果，见 [`docs/REPORT_GUIDE.md` §3](docs/REPORT_GUIDE.md)。
+> 完整演进链路、七大决策与踩坑复盘见 [`docs/JOURNEY.md`](docs/JOURNEY.md)；分桶表与全部负结果见 [`docs/REPORT_GUIDE.md`](docs/REPORT_GUIDE.md) 第三、四章。
 
 ---
 
@@ -43,8 +45,9 @@
 ```
 .
 ├── docs/
-│   ├── REPORT_GUIDE.md          # ⭐ 报告写作一站式资料包（先看这个）
-│   └── raw_reports/             # 权威实验报告原件（26 份 md/json，只读副本）
+│   ├── JOURNEY.md               # ⭐ ① 思路与实验演进复盘（先看这个）
+│   ├── REPORT_GUIDE.md          # ⭐ ② 报告写作速查（五段式，表格可直接贴）
+│   └── raw_reports/             # ⭐ ③ 权威报告原件（27 份 md/json，只读副本）
 │
 ├── train_global1024_v2.py       # 族 A：Global1024（SegFormer-B4 + 7 通道）训练
 ├── train_iml_native.py          # 族 B：TruFor v2 原生 1:1 训练
