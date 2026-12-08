@@ -1,0 +1,104 @@
+# =============================================================================
+# AIGC-Detection — 严格忽略规则
+# 设计原则：只把「源代码 + 轻量配置 + 文档」纳入版本控制；
+#           一切权重、概率缓存、图像数据、日志、提交文件、凭据一律排除。
+# 本文件不删除任何本地文件，仅从 Git 追踪范围中过滤。
+# =============================================================================
+
+# ---------- 1. 模型权重与检查点 ----------
+outputs/
+checkpoints/
+pretrained/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.bin
+*.tar
+*.tar.gz
+*.tgz
+*.pth.tar
+
+# ---------- 2. 概率图 / 特征缓存 ----------
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.feather
+*.parquet
+
+# ---------- 3. 压缩包 ----------
+*.zip
+*.7z
+*.rar
+*.gz
+
+# ---------- 4. 日志 ----------
+*.log
+_stage*
+*.pid
+
+# ---------- 5. 提交与临时产物 ----------
+sub_*.csv
+sample_submission*.csv
+*.tmp
+*.temp
+
+# ---------- 6. 图像 / 数据集 ----------
+# 原始训练集与测试集（含掩码）整目录排除
+AIGC Detection Dataset 2026/
+data/
+raw/
+images/
+masks/
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.tif
+*.tiff
+*.webp
+# 例外：报告用的小体积示意图表可显式放行（务必保持单文件 < 5 MB）
+!docs/figures/
+!docs/figures/**
+
+# ---------- 7. 密钥 / 凭据 / 私有环境 ----------
+.env
+.env.*
+*.env
+kaggle.json
+*token*
+*secret*
+*credential*
+*.pem
+*.key
+id_rsa*
+
+# ---------- 8. Python / 编辑器 / 系统缓存 ----------
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 9. 拆分表：只保留感知哈希 5 折表 ----------
+# folds.csv 为历史划分（非 phash 分组），不纳入追踪
+splits/folds.csv
+
+# ---------- 10. 根目录临时实验脚本（本地 scratch，不属于交付代码） ----------
+_*.py
+_*.ps1
+_*.json
