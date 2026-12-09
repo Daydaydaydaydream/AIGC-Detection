@@ -15,6 +15,8 @@
 | [`docs/FINAL_SUBMISSION_GUIDE.md`](docs/FINAL_SUBMISSION_GUIDE.md) | **Stage 5 最终提交指南**：双选 CSV、门控记录、健康度校验 |
 | [`docs/STAGE5_DASHBOARD.md`](docs/STAGE5_DASHBOARD.md) | Stage 5 流水线看板快照（各步骤真实状态） |
 | [`docs/AUDIT_20261209_SUMMARY.md`](docs/AUDIT_20261209_SUMMARY.md) | 2026-12-09 全量误差审计摘要（n=4000） |
+| [`docs/PHASE3_CANDIDATES.md`](docs/PHASE3_CANDIDATES.md) | 早期主干选型与 16 GB 显存预算 |
+| [`docs/ROUND2_PLAYBOOK.md`](docs/ROUND2_PLAYBOOK.md) | 第二轮作战手册 |
 
 ## 📊 核心指标速览
 
