@@ -1,5 +1,7 @@
 # 报告写作速查手册（REPORT GUIDE）
 
+> 说明：文中以 `outputs/...`、`*.log`、`*.pt`、`sub_*.csv` 等形式出现的路径为本地训练产物，未纳入 Git，仅用于实验溯源；数据集与权重同样不入库。
+
 > 面向**不熟悉代码细节**的组员。按课程/竞赛报告的标准章节组织：
 > **Method（方法）→ Experimental Setup（实验设置）→ Main Results（主结果）→ Ablation & Negative Results（消融与负结果）→ Error Analysis（误差分析）**。
 > 每节均提供**可直接粘贴的 Markdown 表格**与**数据出处**。

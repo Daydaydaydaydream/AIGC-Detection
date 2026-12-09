@@ -12,7 +12,9 @@
 | [`docs/JOURNEY.md`](docs/JOURNEY.md) | 思路与实验演进复盘（七个关键决策、踩坑记录） |
 | [`docs/REPORT_GUIDE.md`](docs/REPORT_GUIDE.md) | 报告写作速查（Method / Setup / Results / Ablation / Error Analysis） |
 | [`docs/raw_reports/`](docs/raw_reports/) | 权威报告原件（27 份只读副本，数字以此为准） |
-| [`stage5_final_battle/FINAL_SUBMISSION_GUIDE.md`](stage5_final_battle/FINAL_SUBMISSION_GUIDE.md) | Stage 5 一页式提交验收表（本地生成，含 CSV 健康度校验） |
+| [`docs/FINAL_SUBMISSION_GUIDE.md`](docs/FINAL_SUBMISSION_GUIDE.md) | **Stage 5 最终提交指南**：双选 CSV、门控记录、健康度校验 |
+| [`docs/STAGE5_DASHBOARD.md`](docs/STAGE5_DASHBOARD.md) | Stage 5 流水线看板快照（各步骤真实状态） |
+| [`docs/AUDIT_20261209_SUMMARY.md`](docs/AUDIT_20261209_SUMMARY.md) | 2026-12-09 全量误差审计摘要（n=4000） |
 
 ## 📊 核心指标速览
 
@@ -180,40 +182,39 @@ AIGC Detection Dataset 2026/
 
 ~~~
 .
-├── docs/
-│   ├── EXPERIMENT_REPORT.md     # ⭐ 完整实验报告归档（本文全文）
-│   ├── JOURNEY.md               # 思路与实验演进复盘
-│   ├── REPORT_GUIDE.md          # 报告写作速查（五段式）
-│   └── raw_reports/             # 权威报告原件（27 份只读副本）
+├── docs/                          # 已入库文档 8 篇 + raw_reports/ 27 份
+│   ├── EXPERIMENT_REPORT.md       # 完整实验报告归档
+│   ├── FINAL_SUBMISSION_GUIDE.md  # Stage 5 最终提交指南
+│   ├── STAGE5_DASHBOARD.md        # Stage 5 看板快照
+│   ├── AUDIT_20261209_SUMMARY.md  # 全量误差审计摘要
+│   ├── JOURNEY.md                 # 思路与实验演进复盘
+│   ├── REPORT_GUIDE.md            # 报告写作速查（五段式）
+│   ├── PHASE3_CANDIDATES.md       # 早期选型与显存预算
+│   ├── ROUND2_PLAYBOOK.md         # 第二轮作战手册
+│   └── raw_reports/               # 27 份原始报告副本（.md / .json）
 │
-├── train_global1024_v2.py       # 族 A：Global1024（SegFormer-B4 + 7 通道）训练
-├── train_iml_native.py          # 族 B：TruFor v2 原生 1:1 训练
-├── train.py                     # v1 旧主干训练（ConvNeXt-B / SegFormer-B4，历史基线）
-├── infer_and_submit.py          # v1 旧管线：OOF 阈值/融合搜索 + 提交 CSV 生成
-├── dataset.py                   # 数据集、RLE 解码、图像增强
-├── metrics_and_loss.py          # 官方指标 + 损失 + 后处理算子 + 列优先 RLE 编解码
-├── requirements.txt             # 精简依赖清单（不含本地路径，可直接 pip install -r）
-│
-├── stage5_final_battle/         # Stage 5 全自动决战流水线（新增，见 8.6）
-│   ├── run_battle.py            # 主控编排：Step1→2→3→4 严格串行
-│   ├── step1_official_opt.py    # CPU 精确官方公式/融合/阈值 LOFO 搜索
-│   ├── step2_global_mstta.py    # Global1024 1024+1280 多尺度 TTA 体检与扩展
-│   ├── train_convnext_unet.py   # ConvNeXt-Base + FPN 第三范式（训练/推理）
-│   ├── fallback_global1280.py   # 兜底：Global 热启 1280 官方损失微调
-│   ├── finalize_submission.py   # 最终 LOFO 集成 + CSV 导出 + 一页式指南
-│   └── FINAL_SUBMISSION_GUIDE.md# 本地生成的提交验收表（不入 Git）
-│
+├── scripts/                       # 35 个实验脚本（见 8.4）
 ├── splits/
-│   └── folds_phash5.csv         # ⭐ 唯一权威切分：pHash 分组防泄漏 5 折 × 1000
+│   └── folds_phash5.csv           # 唯一权威切分：pHash 分组 5 折 × 1000
+├── datasets/                      # native_1to1.py（1:1 patch 采样）
+├── models/                        # iml_pretrained.py / aux_cls.py
+├── losses/                        # metric_aligned.py
+├── inference/                     # sliding_window.py
+├── postprocess/                   # no_empty_cc.py
+├── tests/                         # 6 个单元测试
+├── third_party/                   # vendored TruFor 源码与文档（不含权重）
 │
-├── scripts/                     # 全部实验脚本（按阶段分组，见 8.4）
-├── datasets/                    # 原生 1:1 patch 数据集（边缘/前景采样）
-├── models/                      # TruForIML 容器、辅助分类头
-├── losses/                      # MetricAlignedSegLoss（BCE + Tversky + Lovász）
-├── inference/                   # 通用 1:1 Gaussian 滑窗推理
-├── postprocess/                 # no-empty 先验后处理算子
-├── tests/                       # 6 个单元测试（指标/损失/切窗/后处理/流水线）
-└── third_party/TruFor/          # vendored TruFor 官方源码（仅 .py/.yaml，不含权重/压缩包）
+├── train_global1024_v2.py         # 族 A：Global1024（SegFormer-B4 + 7 通道）
+├── train_iml_native.py            # 族 B：TruFor v2 原生 1:1
+├── train.py                       # v1 旧主干（历史基线）
+├── infer_and_submit.py            # v1 旧管线：OOF 阈值/融合搜索 + CSV
+├── dataset.py                     # 数据集、RLE 解码、图像增强
+├── metrics_and_loss.py            # 官方指标 + 损失 + 后处理 + RLE
+├── requirements.txt
+├── PLAN.md
+├── today_cpu_exp_report.md
+├── today_cpu_exp_report.json
+└── .gitignore
 ~~~
 
 ### 8.4 关键脚本速查（`scripts/`）
@@ -269,7 +270,7 @@ python scripts/stage2_full_oof.py
 python scripts/stage1_decoupled.py                    # 0.40·TruFor + 0.60·Global，thr=0.41
 python scripts/stage3_final_fusion.py --folds 0,1,2,3,4
 
-# 5) 多尺度 TTA 升级（Stage 5，零重训）
+# 5) 多尺度 TTA 升级（Stage 5，零重训；脚本位于本地 stage5_final_battle/，未入库）
 python stage5_final_battle/step2_global_mstta.py --mode fold2 --fold 2 --views 4
 python stage5_final_battle/step2_global_mstta.py --mode extend --views 4
 
@@ -281,7 +282,7 @@ pytest tests/ -q
 
 ### 8.6 Stage 5 全自动流水线
 
-`stage5_final_battle/` 是最后一次训练的无人值守流水线，**严格串行**执行四步，所有日志写入 `battle.log`、实时看板写入 `dashboard.md`：
+`stage5_final_battle/` 是最后一次训练的无人值守流水线（**本地产物，未入库**，已随 E 盘归档保存），**严格串行**执行四步，日志写入 `battle.log`、看板写入 `dashboard.md`。下列命令用于本地复现，GitHub 仓库中不包含这些脚本：
 
 ~~~bash
 python stage5_final_battle/run_battle.py --stages 1,2,3,4 --epochs 10 --folds 2,0,1,3,4
@@ -293,7 +294,7 @@ python stage5_final_battle/run_battle.py --stages 1,2,3,4 --epochs 10 --folds 2,
 | Step 2 | Global1024 补 `1024+1280` 双尺度 + 4-flip TTA，零重训 | Fold 2 净增 ≥ +0.0008 才扩展 5 折与测试集 |
 | Step 3 | ConvNeXt-Base + 高分辨率 FPN（纯 3 通道、官方对齐损失、EMA、BF16、grad ckpt、2× 难图加权） | Fold 2 epoch-5 早筛 <0.88 即止损；三模 Fold 2 净增 ≥ +0.0020 且 large 退化 <0.001 才跑满 5 折 |
 | 兜底 | Global 热启 1280 官方损失微调（6 epoch，lr=2e-5，梯度累积） | Fold 2 净增 ≥ +0.0015 才跑满 5 折 |
-| Step 4 | 全量 3 范式 4 折 LOFO 集成 + 5 项健康度校验 | `outputs/sub_stage5_FINAL.csv` + 一页式验收表 |
+| Step 4 | 全量 3 范式 4 折 LOFO 集成 + 5 项健康度校验 | 本地 `outputs/sub_stage5_FINAL.csv`（未入库） + [最终提交指南](docs/FINAL_SUBMISSION_GUIDE.md) |
 
 ### 8.7 工程护栏
 
@@ -301,11 +302,25 @@ python stage5_final_battle/run_battle.py --stages 1,2,3,4 --epochs 10 --folds 2,
 - **显存/内存**：全程单进程串行，禁止并发训练/推理；每阶段结束 `gc.collect()` + `torch.cuda.empty_cache()`；BF16 + gradient checkpointing 实测峰值约 4.7 GB。
 - **边界样本**：9 张全前景 GT 与若干空 GT 图在所有损失、采样、指标、后处理中均按 `metrics_and_loss.py` 约定处理，无任何非空断言。
 
+### 8.8 本地产物清单（未入库）
+
+| 路径 | 内容 | 入库 |
+|---|---|---|
+| `outputs/` | OOF/测试概率缓存、阶段报告、提交 CSV（`sub_stage5_FINAL.csv` 等） | 否 |
+| `stage5_final_battle/` | Stage 5 编排脚本、日志、看板、本地验收表 | 否 |
+| `stage4_098_sprint/` | Stage 4 实验产物（伪标签、集成概率） | 否 |
+| `AIGC Detection Dataset 2026/` | 原始竞赛数据（5000 train / 500 test） | 否 |
+| `pretrained/` | TruFor 官方权重 | 否 |
+| `checkpoints/` | 训练检查点 | 否 |
+| `splits/folds.csv` | 历史切分（非 pHash 分组，已弃用） | 否 |
+
+> 上述路径在文档中一律以行内代码标注，不提供可点击链接，避免 GitHub 上出现死链。
+
 ---
 
 ## 9. 关键设计决策（为什么这样做）
 
-1. **`folds_phash5` 防泄漏切分**：同源派生图整簇分配，杜绝近重复泄漏。实测 OOF 0.96324 对 LB 0.96318，误差 6e-5。
+1. **`splits/folds_phash5.csv` 防泄漏切分**：同源派生图整簇分配，杜绝近重复泄漏。实测 OOF 0.96324 对 LB 0.96318，误差 6e-5。
 2. **族 A 用 7 通道而非 3 通道**：4 个手工色度/高通通道抓 JPEG 色度下采样与高频能量异常；首层新增通道权重置零，保证预训练特征在 step 0 不被破坏。
 3. **族 B 保持原生 1:1**：不做缩放，保留噪声残差，这是与族 A 去相关的物理基础（OOF 像素相关仅 r=0.9529）。
 4. **族层面解耦融合，而非折间混排**：等权混排会把 TruFor 有效权重稀释到 `0.40 × (2/5) = 16%`，LB 反而掉到 0.95413。
@@ -317,7 +332,7 @@ python stage5_final_battle/run_battle.py --stages 1,2,3,4 --epochs 10 --folds 2,
 ## 10. 仓库体积与隐私边界
 
 - **不纳入 Git**：`outputs/`、`checkpoints/`、`pretrained/`、数据集目录、模型权重（`*.pt`/`*.pth`/`*.ckpt`/`*.safetensors`/`*.onnx`）、概率缓存（`*.npy`/`*.npz`/`*.h5`）、压缩包、日志（`*.log`）、提交 CSV（`sub_*.csv`）、凭据（`.env`/`kaggle.json` 等）。完整规则见 [`.gitignore`](.gitignore)。
-- **纳入 Git**：核心源代码、`splits/folds_phash5.csv`、`requirements.txt`、`README.md`、`docs/` 与 `stage5_final_battle/*.py` 脚本。
+- **纳入 Git**：核心源代码、`splits/folds_phash5.csv`、`requirements.txt`、`README.md`、`docs/`（含 `docs/raw_reports/` 的 27 份原始报告）；`stage5_final_battle/`、`outputs/`、`stage4_098_sprint/` 为本地资产，不入库。
 - 若需重新生成提交文件，运行 §8.5/§8.6 的融合脚本；`sub_*.csv` 约 5.7 MB/份，属大体积产物，不入库。
 
 ---

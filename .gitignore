@@ -111,3 +111,10 @@ outputs/sub_*.csv
 stage4_098_sprint/checkpoints/
 stage5_final_battle/checkpoints/
 cleanup_audit/
+
+# =============================================================================
+# 12. Stage 5 大体积运行产物（目录级兜底，防止误传数 GB 权重/缓存）
+# =============================================================================
+stage5_final_battle/convnext/
+stage5_final_battle/global1280/
+stage5_final_battle/fallback1280/
