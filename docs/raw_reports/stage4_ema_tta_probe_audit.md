@@ -3,7 +3,7 @@
 - 生成时间：2026-12-08（后台训练 scripts/stage3_fold_pipeline.py --fold 2 期间，本次未启动任何推理/训练、未改动任何历史权重/CSV/缓存/目录）
 - 任务：team task-1（任务2：Stage4 EMA/TTA 单折速测脚本预写与 best.pt EMA 只读校验）
 - 执行者：task2-ema
-- 工作区：D:\projects\AIGC_Detection_Project
+- 工作区：仓库根目录
 
 ## 0. 结论速览
 
@@ -27,7 +27,7 @@
 运行方式：
 
     $env:CUDA_VISIBLE_DEVICES=''
-    & 'D:\software\scoop\apps\miniconda3\current\envs\aigc_seg\python.exe' outputs/phase5_v2/_stage4_probe/_inspect_ckpt.py outputs/phase5_v2/trufor_v2_1to1/fold0/best.pt outputs/phase5_v2/trufor_v2_1to1/fold1/best.pt
+    & python outputs/phase5_v2/_stage4_probe/_inspect_ckpt.py outputs/phase5_v2/trufor_v2_1to1/fold0/best.pt outputs/phase5_v2/trufor_v2_1to1/fold1/best.pt
 
 ### 1.2 fold0 / fold1 best.pt 结构
 
@@ -140,7 +140,7 @@
 
 ### 4.1 py_compile
 
-    & 'D:\software\scoop\apps\miniconda3\current\envs\aigc_seg\python.exe' -m py_compile 'scripts/stage4_probe_ema_tta_f0.py'
+    & python -m py_compile 'scripts/stage4_probe_ema_tta_f0.py'
     py_compile exit=0
 
 ### 4.2 --list-ablations
@@ -197,18 +197,18 @@ dry-run 计划已写入 outputs/phase5_v2/_stage4_probe/dry_run_plan.json。
 
 前置：确认 5 折训练全部结束、GPU 空闲（今天严禁运行）。
 
-    cd D:\projects\AIGC_Detection_Project
+    cd .
     $env:PYTHONIOENCODING='utf-8'
     # 1) 先看清单（不推理）
-    & 'D:\software\scoop\apps\miniconda3\current\envs\aigc_seg\python.exe' scripts/stage4_probe_ema_tta_f0.py --list-ablations
+    & python scripts/stage4_probe_ema_tta_f0.py --list-ablations
     # 2) 再 dry-run（不推理）
-    & 'D:\software\scoop\apps\miniconda3\current\envs\aigc_seg\python.exe' scripts/stage4_probe_ema_tta_f0.py --dry-run
+    & python scripts/stage4_probe_ema_tta_f0.py --dry-run
     # 3) 真实运行 fold0 三组消融（GPU）
-    & 'D:\software\scoop\apps\miniconda3\current\envs\aigc_seg\python.exe' scripts/stage4_probe_ema_tta_f0.py --fold 0 --device cuda --base-weight ema
+    & python scripts/stage4_probe_ema_tta_f0.py --fold 0 --device cuda --base-weight ema
     # 可选：需要保存概率图供后续阈值/融合搜索时（约 6.4GB/组件·折，只写 _stage4_probe/）
-    & 'D:\software\scoop\apps\miniconda3\current\envs\aigc_seg\python.exe' scripts/stage4_probe_ema_tta_f0.py --fold 0 --device cuda --save-prob trufor
+    & python scripts/stage4_probe_ema_tta_f0.py --fold 0 --device cuda --save-prob trufor
     # 可选：扩展到 5 折（每折写自己的报告，fold0 写固定文件名）
-    0..4 | ForEach-Object { & 'D:\software\scoop\apps\miniconda3\current\envs\aigc_seg\python.exe' scripts/stage4_probe_ema_tta_f0.py --fold $_ --device cuda --base-weight ema }
+    0..4 | ForEach-Object { & python scripts/stage4_probe_ema_tta_f0.py --fold $_ --device cuda --base-weight ema }
 
 中断后重新执行同一条命令即可从 checkpoint 续跑；若改了 base-weight/tile 等配置，脚本会因配置哈希不一致而拒绝恢复（可加 --fresh 从头开始）。
 

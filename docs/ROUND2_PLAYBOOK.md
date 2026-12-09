@@ -18,7 +18,7 @@
 | --aux_cls_head | 关闭 | 空图辅助分类头（image-level empty/non-empty） |
 | --aux_cls_weight | 0.0 | 辅助 BCE 权重，0 等于关闭；须配合 --aux_cls_head |
 | --infer_scales | 768 | 全图推理尺度，可设 768,1024 多尺度平均 |
-| --split_csv | splits/folds.csv | 可切到 splits/folds_phash5.csv 无泄露 5-Fold |
+| --split_csv | splits/folds_phash5.csv | 唯一权威切分（pHash 5-Fold，无泄露） |
 | --fg_crop_prob / --fg_crop_small_boost | 0.0 / off | 前景导向裁剪与 tiny 增强 |
 | --infer_mode sliding_window | full | 滑窗推理（高分辨率） |
 
@@ -53,7 +53,7 @@
 
     python train.py --arch segformer_b4 --fold 0 --epochs 8 ^
       --img_size 1024 --batch_size 2 --grad_accum_steps 8 --precision bf16 ^
-      --grad_checkpointing on --split_csv splits/folds.csv ^
+      --grad_checkpointing on --split_csv splits/folds_phash5.csv ^
       --init_weights outputs/segformer_b4_fold0/best.pt ^
       --output_dir outputs/round2_routeB_1024 ^
       --fg_crop_prob 0.6 --fg_crop_small_boost ^
@@ -86,6 +86,6 @@
 
 ## 安全约定
 
-- 不覆盖 outputs/convnext_base_fold*、outputs/segformer_b4_fold*、splits/folds.csv、sub_round1_ensemble.csv。
+- 不覆盖 outputs/convnext_base_fold*、outputs/segformer_b4_fold*、旧划分 splits/folds.csv（已弃用）、sub_round1_ensemble.csv。
 - 每个实验独立 --output_dir。
 - GPU 训练/推理串行；CPU 审计显式 CUDA_VISIBLE_DEVICES=""。

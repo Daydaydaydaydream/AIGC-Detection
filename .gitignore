@@ -118,3 +118,10 @@ cleanup_audit/
 stage5_final_battle/convnext/
 stage5_final_battle/global1280/
 stage5_final_battle/fallback1280/
+
+# =============================================================================
+# 13. Stage 5：仅放行复现最终 0.96734 MS-TTA 的核心脚本
+# =============================================================================
+stage5_final_battle/*
+!stage5_final_battle/common.py
+!stage5_final_battle/step2_global_mstta.py

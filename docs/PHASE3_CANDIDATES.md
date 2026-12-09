@@ -23,7 +23,7 @@
 
     python train.py --arch segformer_b4 --fold 0 --epochs 25 ^
       --img_size 768 --batch_size 4 --grad_accum 4 --precision bf16 ^
-      --grad_checkpointing auto --split_csv splits/folds.csv ^
+      --grad_checkpointing auto --split_csv splits/folds_phash5.csv ^
       --loss_type legacy ^
       --differential_lr --encoder_lr 6e-5 --decoder_lr_mult 5.0 ^
       --warmup_epochs 2 --scheduler cosine --min_lr 1e-6 ^
@@ -39,7 +39,7 @@
 
     python train.py --arch segformer_b4 --fold 0 --epochs 15 ^
       --img_size 768 --batch_size 4 --grad_accum 4 --precision bf16 ^
-      --grad_checkpointing auto --split_csv splits/folds.csv ^
+      --grad_checkpointing auto --split_csv splits/folds_phash5.csv ^
       --output_dir outputs/phase3_expB_sample_loss ^
       --loss_type metric_aligned --loss_reduction sample ^
       --bce_weight 0.4 --bce_pos_weight 1.0 ^
@@ -55,7 +55,7 @@ outputs/phase3_expB_sample_loss/segformer_b4_fold0/oof 与 Phase 2 同折 OOF
 
     python train.py --arch segformer_b4 --fold 0 --epochs 8 ^
       --img_size 1024 --batch_size 2 --grad_accum_steps 8 --precision bf16 ^
-      --grad_checkpoint on --split_csv splits/folds.csv ^
+      --grad_checkpoint on --split_csv splits/folds_phash5.csv ^
       --init_weights outputs/segformer_b4_fold0/best.pt ^
       --fg_crop_prob 0.6 --fg_crop_small_boost ^
       --loss_type legacy ^

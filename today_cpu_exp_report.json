@@ -3429,7 +3429,7 @@
     "candidates": {
       "convnext_base": {
         "0": {
-          "dir": "D:\\projects\\AIGC_Detection_Project\\outputs\\convnext_base_fold0\\oof",
+          "dir": "outputs/convnext_base_fold0/oof",
           "n_files": 1000,
           "n_unique": 1000,
           "n_bad_shape_or_dtype": 0,
@@ -3440,7 +3440,7 @@
           "n_in_phash_f01": 402
         },
         "1": {
-          "dir": "D:\\projects\\AIGC_Detection_Project\\outputs\\convnext_base_fold1\\oof",
+          "dir": "outputs/convnext_base_fold1/oof",
           "n_files": 1000,
           "n_unique": 1000,
           "n_bad_shape_or_dtype": 0,
@@ -3451,7 +3451,7 @@
           "n_in_phash_f01": 428
         },
         "test": {
-          "dir": "D:\\projects\\AIGC_Detection_Project\\outputs\\test_prob_cache\\convnext_mean",
+          "dir": "outputs/test_prob_cache/convnext_mean",
           "n_files": 500,
           "ids_match_test_csv": true,
           "n_missing": 0,
@@ -3461,7 +3461,7 @@
       },
       "segformer_b4": {
         "0": {
-          "dir": "D:\\projects\\AIGC_Detection_Project\\outputs\\segformer_b4_fold0\\oof",
+          "dir": "outputs/segformer_b4_fold0/oof",
           "n_files": 1000,
           "n_unique": 1000,
           "n_bad_shape_or_dtype": 0,
@@ -3472,7 +3472,7 @@
           "n_in_phash_f01": 402
         },
         "1": {
-          "dir": "D:\\projects\\AIGC_Detection_Project\\outputs\\segformer_b4_fold1\\oof",
+          "dir": "outputs/segformer_b4_fold1/oof",
           "n_files": 1000,
           "n_unique": 1000,
           "n_bad_shape_or_dtype": 0,
@@ -3483,7 +3483,7 @@
           "n_in_phash_f01": 428
         },
         "test": {
-          "dir": "D:\\projects\\AIGC_Detection_Project\\outputs\\test_prob_cache\\segformer_mean",
+          "dir": "outputs/test_prob_cache/segformer_mean",
           "n_files": 500,
           "ids_match_test_csv": true,
           "n_missing": 0,
@@ -3493,7 +3493,7 @@
       },
       "segformer_b4_lovasz": {
         "0": {
-          "dir": "D:\\projects\\AIGC_Detection_Project\\outputs\\phase3_expB_fixed_lovasz\\segformer_b4_fold0\\oof",
+          "dir": "outputs/phase3_expB_fixed_lovasz/segformer_b4_fold0/oof",
           "n_files": 1000,
           "n_unique": 1000,
           "n_bad_shape_or_dtype": 0,
@@ -3506,7 +3506,7 @@
       },
       "iml_native1to1": {
         "0": {
-          "dir": "D:\\projects\\AIGC_Detection_Project\\outputs\\phase4_iml_native1to1\\fold0\\oof",
+          "dir": "outputs/phase4_iml_native1to1/fold0/oof",
           "n_files": 1000,
           "n_unique": 1000,
           "n_bad_shape_or_dtype": 0,
@@ -3517,7 +3517,7 @@
           "n_in_phash_f01": 402
         },
         "test": {
-          "dir": "D:\\projects\\AIGC_Detection_Project\\outputs\\test_prob_cache\\iml_native1to1_f0",
+          "dir": "outputs/test_prob_cache/iml_native1to1_f0",
           "n_files": 500,
           "ids_match_test_csv": true,
           "n_missing": 0,
@@ -3552,8 +3552,8 @@
         "phash_f01": 402
       }
     },
-    "old_split_file": "D:\\projects\\AIGC_Detection_Project\\splits\\folds.csv",
-    "phash_split_file": "D:\\projects\\AIGC_Detection_Project\\splits\\folds_phash5.csv",
+    "old_split_file": "splits/folds.csv",
+    "phash_split_file": "splits/folds_phash5.csv",
     "note": "ALL heterogeneous OOF caches match splits/folds.csv, none matches splits/folds_phash5.csv; only images whose own old fold cache exists give a genuine held-out prediction for the phash folds."
   },
   "test_stats": {

@@ -1,6 +1,6 @@
 # PLAN.md — CS5489 AIGC Image Forgery Localization
 
-本文件为 `D:\projects\AIGC_Detection_Project` 的唯一工程规范与执行基准。所有代码修改、训练启动与推理提交均须以本文件为准，并在执行前通过自动化回归测试。
+本文件为仓库根目录的唯一工程规范与执行基准。所有代码修改、训练启动与推理提交均须以本文件为准，并在执行前通过自动化回归测试。
 
 ---
 
@@ -15,7 +15,7 @@
 ## 2. 目录结构与数据契约
 
 ```text
-D:\projects\AIGC_Detection_Project\
+AIGC_Detection_Project/
 ├── PLAN.md                         # 本规范文件（唯一依据）
 ├── requirements.txt                # 锁定依赖版本
 ├── AIGC Detection Dataset 2026/
@@ -25,7 +25,7 @@ D:\projects\AIGC_Detection_Project\
 │   ├── test.csv
 │   └── sample_submission.csv       # 500 行提交模板
 ├── splits/
-│   └── folds.csv                   # 5,000 行 × 5 折（每折 1,000 张）
+│   └── folds_phash5.csv            # pHash 分组 5 折 × 1,000 张（唯一权威切分）
 │                                   # 列：ID, fold, area_frac, height, width, group_id
 ├── metrics_and_loss.py             # RLE 编解码、逐图指标、Tversky+BCE 损失、低阈值连通域预计算
 ├── dataset.py                      # 非正方形几何对齐、Albumentations 2.x 数据增强与反变换元数据
@@ -36,7 +36,7 @@ D:\projects\AIGC_Detection_Project\
 └── outputs/                        # 模型权重、日志、OOF 概率图与提交文件
 ```
 
-- **数据划分基准**：统一复用 `splits/folds.csv`（按篡改面积比例 `area_frac` 分层 + 按同分辨率/同源 `group_id` 分组），所有架构共享同一份 5 折划分以保证 OOF 严格对齐，训练脚本通过 `--split_csv splits/folds.csv` 显式传入。
+- **数据划分基准**：统一复用 `splits/folds_phash5.csv`（pHash/dHash 近重复聚类整簇分配，5 折 × 1,000 张），所有架构共享同一份 5 折划分以保证 OOF 严格对齐，训练脚本通过 `--split_csv splits/folds_phash5.csv` 显式传入。
 
 ---
 
@@ -118,7 +118,7 @@ D:\projects\AIGC_Detection_Project\
 ### Phase 1：单折快速闭环与 CV-LB 对齐验证（预计 1.8–2.0 小时）
 目的：以最快速度跑通“训练 -> OOF 搜索 -> D4 TTA 推理 -> 500 行校验 -> 上榜核对”全链路，排除任何提交格式、掩膜极性或分布偏移隐患。
 
-1. 训练 `convnext_base` Fold 0（15 epochs，768，BS4，BF16，梯度检查点开启，使用 `splits/folds.csv`）。
+1. 训练 `convnext_base` Fold 0（15 epochs，768，BS4，BF16，梯度检查点开启，使用 `splits/folds_phash5.csv`）。
 2. 基于 `convnext_base` Fold 0 的 OOF 概率图运行双阈值后处理网格搜索，记录最优 `(t_low, t_high, min_area)` 与 Fold 0 CV。
 3. 使用 `convnext_base` Fold 0 `best.pt` + 最优后处理参数运行 `infer_and_submit.py`（开启 D4 TTA），生成单折验证提交 CSV 并通过 500 行完整性校验。
 4. **人工确认门禁（Phase 1 结束后暂停等待指令）**：
@@ -154,7 +154,7 @@ conda activate aigc_seg
 pytest tests/test_pipeline.py
 
 # 1. 训练 ConvNeXt-Base Fold 0（实际参数名对齐当前 train.py）
-python train.py --arch convnext_base --fold 0 --epochs 15 --img_size 768 --batch_size 4 --precision bf16 --grad_checkpointing auto --split_csv splits/folds.csv
+python train.py --arch convnext_base --fold 0 --epochs 15 --img_size 768 --batch_size 4 --precision bf16 --grad_checkpointing auto --split_csv splits/folds_phash5.csv
 
 # 2. 单折 OOF 后处理搜索 + D4 TTA 推理与提交校验（实际参数名对齐当前 infer_and_submit.py）
 python infer_and_submit.py --runs outputs/convnext_base_fold0 --tta d4 --search_oof --output outputs/sub_convnext_f0.csv
@@ -163,9 +163,9 @@ python infer_and_submit.py --runs outputs/convnext_base_fold0 --tta d4 --search_
 ### Phase 2 夜间顺序执行序列（Phase 1 人工确认后启动）
 ```powershell
 # 1. 顺序完成剩余 3 折训练
-python train.py --arch convnext_base --fold 1 --epochs 15 --img_size 768 --batch_size 4 --precision bf16 --grad_checkpointing auto --split_csv splits/folds.csv
-python train.py --arch segformer_b4  --fold 0 --epochs 15 --img_size 768 --batch_size 4 --precision bf16 --grad_checkpointing auto --split_csv splits/folds.csv
-python train.py --arch segformer_b4  --fold 1 --epochs 15 --img_size 768 --batch_size 4 --precision bf16 --grad_checkpointing auto --split_csv splits/folds.csv
+python train.py --arch convnext_base --fold 1 --epochs 15 --img_size 768 --batch_size 4 --precision bf16 --grad_checkpointing auto --split_csv splits/folds_phash5.csv
+python train.py --arch segformer_b4  --fold 0 --epochs 15 --img_size 768 --batch_size 4 --precision bf16 --grad_checkpointing auto --split_csv splits/folds_phash5.csv
+python train.py --arch segformer_b4  --fold 1 --epochs 15 --img_size 768 --batch_size 4 --precision bf16 --grad_checkpointing auto --split_csv splits/folds_phash5.csv
 
 # 2. 双架构 4 模型 OOF 权重/阈值搜索与集成提交
 python infer_and_submit.py --runs outputs/convnext_base_fold0 outputs/convnext_base_fold1 outputs/segformer_b4_fold0 outputs/segformer_b4_fold1 --tta d4 --search_oof --output outputs/sub_round1_ensemble.csv

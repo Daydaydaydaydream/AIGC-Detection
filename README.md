@@ -206,6 +206,10 @@ AIGC Detection Dataset 2026/
 ├── tests/                         # 6 个单元测试
 ├── third_party/                   # vendored TruFor 源码与文档（不含权重）
 │
+├── stage5_final_battle/           # Stage 5 核心推理脚本（其余为本地资产）
+│   ├── common.py                  # 路径/指标/融合/校准/CSV 导出工具
+│   └── step2_global_mstta.py      # 1024+1280 4-flip MS-TTA 推理与终稿导出
+│
 ├── train_global1024_v2.py         # 族 A：Global1024（SegFormer-B4 + 7 通道）
 ├── train_iml_native.py            # 族 B：TruFor v2 原生 1:1
 ├── train.py                       # v1 旧主干（历史基线）
@@ -272,7 +276,7 @@ python scripts/stage2_full_oof.py
 python scripts/stage1_decoupled.py                    # 0.40·TruFor + 0.60·Global，thr=0.41
 python scripts/stage3_final_fusion.py --folds 0,1,2,3,4
 
-# 5) 多尺度 TTA 升级（Stage 5，零重训；脚本位于本地 stage5_final_battle/，未入库）
+# 5) 多尺度 TTA 升级（Stage 5，零重训；核心脚本已入库 stage5_final_battle/）
 python stage5_final_battle/step2_global_mstta.py --mode fold2 --fold 2 --views 4
 python stage5_final_battle/step2_global_mstta.py --mode extend --views 4
 
@@ -284,7 +288,7 @@ pytest tests/ -q
 
 ### 8.6 Stage 5 全自动流水线
 
-`stage5_final_battle/` 是最后一次训练的无人值守流水线（**本地产物，未入库**，已随 E 盘归档保存），**严格串行**执行四步，日志写入 `battle.log`、看板写入 `dashboard.md`。下列命令用于本地复现，GitHub 仓库中不包含这些脚本：
+`stage5_final_battle/` 是最后一次训练的无人值守流水线。复现最终 **0.96734** 的核心脚本（`common.py`、`step2_global_mstta.py`）已入库；编排/训练脚本、日志、看板与运行产物仍为本地资产。流水线**严格串行**执行四步：
 
 ~~~bash
 python stage5_final_battle/run_battle.py --stages 1,2,3,4 --epochs 10 --folds 2,0,1,3,4
@@ -293,7 +297,7 @@ python stage5_final_battle/run_battle.py --stages 1,2,3,4 --epochs 10 --folds 2,
 | 步骤 | 内容 | 门控 / 产物 |
 |---|---|---|
 | Step 1 | 现有 4 折 OOF 上做 Linear / Logit / Noisy-OR / Max-Boost 与固定阈值 / Platt 逐图期望阈值 / 滞后生长的 4 折 LOFO 搜索 | 净增 ≥ +0.0005 且 ≥3/4 折正向才导出；否则保留基线 |
-| Step 2 | Global1024 补 `1024+1280` 双尺度 + 4-flip TTA，零重训 | Fold 2 净增 ≥ +0.0008 才扩展 5 折与测试集 |
+| Step 2 | Global1024 补 `1024+1280` 双尺度 + 4-flip TTA，零重训（[核心脚本](stage5_final_battle/step2_global_mstta.py)） | Fold 2 净增 ≥ +0.0008 才扩展 5 折与测试集 |
 | Step 3 | ConvNeXt-Base + 高分辨率 FPN（纯 3 通道、官方对齐损失、EMA、BF16、grad ckpt、2× 难图加权） | Fold 2 epoch-5 早筛 <0.88 即止损；三模 Fold 2 净增 ≥ +0.0020 且 large 退化 <0.001 才跑满 5 折 |
 | 兜底 | Global 热启 1280 官方损失微调（6 epoch，lr=2e-5，梯度累积） | Fold 2 净增 ≥ +0.0015 才跑满 5 折 |
 | Step 4 | 全量 3 范式 4 折 LOFO 集成 + 5 项健康度校验 | 本地 `outputs/sub_stage5_FINAL.csv`（未入库） + [最终提交指南](docs/FINAL_SUBMISSION_GUIDE.md) |
@@ -309,14 +313,13 @@ python stage5_final_battle/run_battle.py --stages 1,2,3,4 --epochs 10 --folds 2,
 | 路径 | 内容 | 入库 |
 |---|---|---|
 | `outputs/` | OOF/测试概率缓存、阶段报告、提交 CSV（`sub_stage5_FINAL.csv` 等） | 否 |
-| `stage5_final_battle/` | Stage 5 编排脚本、日志、看板、本地验收表 | 否 |
+| `stage5_final_battle/` | 编排/训练脚本、日志、看板、本地验收表（核心推理脚本已入库） | 否 |
 | `stage4_098_sprint/` | Stage 4 实验产物（伪标签、集成概率） | 否 |
 | `AIGC Detection Dataset 2026/` | 原始竞赛数据（5000 train / 500 test） | 否 |
 | `pretrained/` | TruFor 官方权重 | 否 |
 | `checkpoints/` | 训练检查点 | 否 |
-| `splits/folds.csv` | 历史切分（非 pHash 分组，已弃用） | 否 |
 
-> 上述路径在文档中一律以行内代码标注，不提供可点击链接，避免 GitHub 上出现死链。
+> 上述路径在文档中一律以行内代码标注，不提供可点击链接，避免 GitHub 上出现死链。唯一权威折划分为 `splits/folds_phash5.csv`（pHash 5 折 × 1000）；早期未分组切分已弃用且不入库。
 
 ---
 
@@ -334,7 +337,7 @@ python stage5_final_battle/run_battle.py --stages 1,2,3,4 --epochs 10 --folds 2,
 ## 10. 仓库体积与隐私边界
 
 - **不纳入 Git**：`outputs/`、`checkpoints/`、`pretrained/`、数据集目录、模型权重（`*.pt`/`*.pth`/`*.ckpt`/`*.safetensors`/`*.onnx`）、概率缓存（`*.npy`/`*.npz`/`*.h5`）、压缩包、日志（`*.log`）、提交 CSV（`sub_*.csv`）、凭据（`.env`/`kaggle.json` 等）。完整规则见 [`.gitignore`](.gitignore)。
-- **纳入 Git**：核心源代码、`splits/folds_phash5.csv`、`requirements.txt`、`README.md`、`docs/`（含 `docs/raw_reports/` 的 27 份原始报告）；`stage5_final_battle/`、`outputs/`、`stage4_098_sprint/` 为本地资产，不入库。
+- **纳入 Git**：核心源代码、`splits/folds_phash5.csv`、`requirements.txt`、`README.md`、`docs/`（含 `docs/raw_reports/` 的 27 份原始报告），以及复现 Stage 5 MS-TTA 的 `stage5_final_battle/common.py` 与 `stage5_final_battle/step2_global_mstta.py`；其余 `stage5_final_battle/` 产物、`outputs/`、`stage4_098_sprint/` 为本地资产。
 - 若需重新生成提交文件，运行 §8.5/§8.6 的融合脚本；`sub_*.csv` 约 5.7 MB/份，属大体积产物，不入库。
 
 ---
